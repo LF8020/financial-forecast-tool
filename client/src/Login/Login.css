@@ -81,3 +81,23 @@
 .page-switch button:hover {
     text-decoration: underline;
 }
+
+.phone-input-group {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+}
+
+.country-code-select {
+    flex: 0 0 auto;
+    padding: 8px;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+    background-color: inherit;
+    color: inherit;
+}
+
+.phone-input-group input[type="tel"] {
+    flex: 1;
+    min-width: 0;
+}

@@ -4,6 +4,12 @@ import type { Client } from '../types';
 
 import './Login.css';
 
+const COUNTRY_CODES = [
+    { code: '+1', country: '(CA/US)' },
+    { code: '+44', country: '(UK)' },
+    { code: '+61', country: '(AU)' },
+]
+
 export default function Login({ onLoginSuccess }: { onLoginSuccess: (client: Client) => void }) {
 
     const [isLogin, setIsLogin] = React.useState(true);
@@ -11,6 +17,7 @@ export default function Login({ onLoginSuccess }: { onLoginSuccess: (client: Cli
     //register form
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
+    const [countryCode, setCountryCode] = useState(COUNTRY_CODES[0].code);
     const [phone, setPhone] = useState('');
     const [password, setPassword] = useState('');
 
@@ -18,12 +25,30 @@ export default function Login({ onLoginSuccess }: { onLoginSuccess: (client: Cli
     const [loginEmail, setLoginEmail] = useState('');
     const [loginPassword, setLoginPassword] = useState('');
 
+    const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const digits = e.target.value.replace(/\D/g, '').slice(0, 10);
+
+        if(digits.length === 0 ) {
+            setPhone('');
+        } else if (digits.length < 4) {
+            setPhone(`(${digits}`);
+        } else if (digits.length < 7) {
+            setPhone(`(${digits.slice(0, 3)}) ${digits.slice(3)}`);
+        } else {
+            setPhone(`(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`);
+        }
+    };
+
+
 
     const handleRegister = async () => {
+
+        const formattedPhone = `${countryCode} ${phone}`;
+
         const newClient: Client = {
             name,
             email,
-            phone,
+            phone: formattedPhone,
             password
         };
         console.log(newClient);
@@ -125,7 +150,23 @@ export default function Login({ onLoginSuccess }: { onLoginSuccess: (client: Cli
 
                         <div className="form-group">
                             <label htmlFor="phone">Phone:</label>
-                            <input type="tel" id="phone" name="phone" value={phone} onChange={(e) => setPhone(e.target.value)} required />
+                            <div className="phone-input-group">
+                                <select
+                                    id="countryCode"
+                                    name="countryCode"
+                                    className="country-code-select"
+                                    value={countryCode}
+                                    onChange={(e) => setCountryCode(e.target.value)}
+                                >
+                                    {COUNTRY_CODES.map((c) => (
+                                        <option key={c.code} value={c.code}>
+                                            {c.code} {c.country}
+                                        </option>
+                                    ))}
+                                </select>
+                                <input type="tel" id="phone" name="phone" placeholder="(123) 456-7890" value={phone} onChange={handlePhoneChange} maxLength={14} minLength={14} required />
+                            </div>
+                            
                         </div>
 
                         <div className="form-group">
