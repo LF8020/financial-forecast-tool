@@ -15,7 +15,9 @@
     padding: 30px;
     border-radius: 12px;
     width: 100%;
-    max-width: none;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
     box-sizing: border-box;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
@@ -29,6 +31,7 @@
 .client-details-page .form-group {
     display: flex;
     flex-direction: column;
+    margin-bottom: 12px;
 }
 
 .client-details-page .form {
@@ -40,11 +43,11 @@
     gap: 6px;
 }
 
-.client-details-page .details-fields {
+/* .client-details-page .details-fields {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px 20px;
-}
+} */
 
 .client-details-page .form-group input {
     width: 100%;
@@ -56,7 +59,8 @@
 }
 
 .client-details-page .advisor-section {
-    padding: 16px 0;
+    padding: 8px 0;
+    margin: 8px 0;
     border-top: 1px solid #e2e8f0;
     border-bottom: 1px solid #e2e8f0;
 }
