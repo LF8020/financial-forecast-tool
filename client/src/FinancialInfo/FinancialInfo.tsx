@@ -56,8 +56,8 @@ export default function FinancialInfo() {
     let totalMortgage = 0;
 
     for (let i = 0; i < assets.length; i++) {
-        totalWorth += assets[i].worth;
-        totalMortgage += assets[i].mortgage;
+        totalWorth += Number(assets[i].worth);
+        totalMortgage += Number(assets[i].mortgage);
     }
 
     const addAsset = async () => {
