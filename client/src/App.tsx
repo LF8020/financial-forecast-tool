@@ -8,7 +8,7 @@ import Login from './Login/Login.tsx';
 import ClientPage from './client/client.tsx';
 
 import type { Client } from './types';
-import Home from './HomePage/Home.tsx';
+import Home from './Homepage/Home.tsx';
 import { BrowserRouter, Route, Routes, useNavigate } from 'react-router-dom';
 
 function AppContent() {

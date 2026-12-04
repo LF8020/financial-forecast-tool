@@ -30,7 +30,7 @@ export default function Scenario({ clientid, clientPassword}: ScenarioProps) {
                     };
         
                     try {
-                        const response = await fetch('http://localhost:8080/api/scenarios/api/scenarios/get', {
+                        const response = await fetch('http://localhost:8080/api/scenarios/get', {
                             method: 'POST',
                             headers: {
                                 'Content-Type': 'application/json'
@@ -62,7 +62,7 @@ export default function Scenario({ clientid, clientPassword}: ScenarioProps) {
             locked: false
         };
         try {
-            const response = await fetch('http://localhost:8080/api/scenarios/api/scenarios', {
+            const response = await fetch('http://localhost:8080/api/scenarios', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -107,7 +107,7 @@ export default function Scenario({ clientid, clientPassword}: ScenarioProps) {
             clientPassword: clientPassword
         }
         try {
-            const response = await fetch(`http://localhost:8080/api/scenarios/api/scenarios`, {
+            const response = await fetch(`http://localhost:8080/api/scenarios`, {
                 method: 'DELETE',
                 headers: {
                     'Content-Type': 'application/json'

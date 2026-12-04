@@ -77,7 +77,7 @@ export default function Profile({client, onClientUpdate} : ProfileProps) {
 
         setSaving(true);
         try {
-            const response = await fetch('http://localhost:8080/api/clients/api/clients/remove-advisor', {
+            const response = await fetch('http://localhost:8080/api/clients/remove-advisor', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({

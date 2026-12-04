@@ -22,8 +22,8 @@ export default function Home({ client }: { client: { clientId: number; clientPas
                 id: client.clientId,
                 password: client.clientPassword
             }
-            try{
-                const response = await fetch('http://localhost:8080/api/clients/api/clients/get-hash', {
+            try{//TODO: LF: This has to stop being called on page load. This should only be called when the user requests it.
+                const response = await fetch('http://localhost:8080/api/clients/get-hash', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'

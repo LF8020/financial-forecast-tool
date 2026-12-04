@@ -77,7 +77,7 @@ export default function FinancialInfo() {
                     interest: Number(interest)
             }
             console.log('Adding asset with payload:', payload);
-            const response = await fetch('http://localhost:8080/api/assets/api/assets', {
+            const response = await fetch('http://localhost:8080/api/assets', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -115,7 +115,7 @@ export default function FinancialInfo() {
         }
         console.log('Removing asset with payload:', payload);
         try {
-            const response = await fetch(`http://localhost:8080/api/assets/api/assets`, {
+            const response = await fetch(`http://localhost:8080/api/assets`, {
                 method: 'DELETE',
                 headers: {
                     'Content-Type': 'application/json'
