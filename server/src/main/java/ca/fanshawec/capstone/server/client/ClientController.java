@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 import ca.fanshawec.capstone.server.exception.DuplicateEntryException;
 import ca.fanshawec.capstone.server.exception.ItemNotFoundException;
-import ca.fanshawec.capstone.server.exception.UnauthorizedException;//Deprecated right now, may be used later.
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
@@ -38,7 +37,7 @@ public class ClientController {
             String: password
         }
     */
-    @PostMapping("/api/clients/login")//Login path, password needs to be encrypted before transit and decrypted after.
+    @PostMapping("/login")//Login path, password needs to be encrypted before transit and decrypted after.
     public ResponseEntity<ClientReturn> findByLogin(@Validated({ClientRequest.LoginCheck.class}) @RequestBody ClientRequest clientReq) {
         //LF: TODO: Decrypt request
         Client databaseClient = clientRepository.findByLogin(clientReq.getEmail(), clientReq.getPassword()).orElseThrow(() -> new ItemNotFoundException("Email or password not found in database for account: " + clientReq.getEmail()));
@@ -102,7 +101,7 @@ public class ClientController {
             String: password
         }
     */
-    @DeleteMapping("/api/clients/delete")
+    @DeleteMapping("/delete")
     public ResponseEntity<Integer> deleteOne(@Validated({ClientRequest.AuthCheck.class}) @RequestBody ClientRequest clientReq) {
         //LF: TODO: Decrypt request
         Client clientToDelete = clientRepository.findByAuth(clientReq.getId(), clientReq.getPassword())
@@ -121,7 +120,7 @@ public class ClientController {
             String: password
         }
     */
-    @PostMapping("/api/clients")
+    @PostMapping
     public ResponseEntity<ClientReturn> createOne(@Validated({ClientRequest.RegisterCheck.class}) @RequestBody ClientRequest clientReq) {
         //LF: TODO: Decrypt request
         Client clientCheck = clientRepository.findDuplicate(clientReq.getEmail(), clientReq.getName())
@@ -155,7 +154,7 @@ public class ClientController {
             String: password
         }
     */
-    @PostMapping("/api/clients/get-advisor-clients")
+    @PostMapping("/get-advisor-clients")
     public ResponseEntity<List<Client>> getClients(@Validated({ClientRequest.AuthCheck.class}) @RequestBody ClientRequest clientReq) {
         //LF: TODO: Decrypt request
         Client clientCheck = clientRepository.findByClientAuth(clientReq.getId(), clientReq.getPassword())
@@ -172,7 +171,7 @@ public class ClientController {
             String: password
         }
     */
-    @PostMapping("/api/clients/get-hash")
+    @PostMapping("/get-hash")
     public ResponseEntity<String> getHash(@Validated({ClientRequest.AuthCheck.class}) @RequestBody ClientRequest clientReq) {
         //LF: TODO: Decrypt request
         Client clientCheck = clientRepository.findByClientAuth(clientReq.getId(), clientReq.getPassword())
@@ -191,7 +190,7 @@ public class ClientController {
             String: password
         }
     */
-    @PostMapping("/api/clients/remove-hash")
+    @PostMapping("/remove-hash")
     public ResponseEntity<Boolean> removeHash(@Validated({ClientRequest.AuthCheck.class}) @RequestBody ClientRequest clientReq) {
         //LF: TODO: Decrypt request
         Client clientCheck = clientRepository.findByClientAuth(clientReq.getId(), clientReq.getPassword())
@@ -209,7 +208,7 @@ public class ClientController {
             String: hash
         }
     */
-    @PostMapping("/api/clients/add-advisor")
+    @PostMapping("/add-advisor")
     public ResponseEntity<Client> addAdvisor(@Validated({ClientRequest.AuthCheck.class, ClientRequest.HashCheck.class}) @RequestBody ClientRequest clientReq) {
         //LF: TODO: Decrypt request
         Client clientCheck = clientRepository.findByClientAuth(clientReq.getId(), clientReq.getPassword())
@@ -232,7 +231,7 @@ public class ClientController {
             String: password (advisor password if client calling this is advisor)
         }
     */
-    @PostMapping("/api/clients/remove-advisor")
+    @PostMapping("/remove-advisor")
     public ResponseEntity<Client> removeAdvisor(@Validated({ClientRequest.AuthCheck.class}) @RequestBody ClientRequest clientReq) {
         //LF: TODO: Decrypt request
         Client clientCheck = clientRepository.findByAuth(clientReq.getId(), clientReq.getPassword())

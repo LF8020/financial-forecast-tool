@@ -57,7 +57,7 @@ public class ScenarioController {
             String: clientPassword (or advisor password if the client is an advisor)
         }
     */
-    @DeleteMapping("/api/scenarios")
+    @DeleteMapping
     public ResponseEntity<Integer> deleteOne(@Validated({ScenarioRequest.IdCheck.class, ScenarioRequest.AuthCheck.class}) @RequestBody ScenarioRequest scenarioReq) {
         //LF: TODO: Decrypt request
         Client clientCheck = clientRepository.findByAuth(scenarioReq.getClientId(), scenarioReq.getClientPassword())
@@ -79,7 +79,7 @@ public class ScenarioController {
             Boolean: locked
         }
     */
-    @PostMapping("/api/scenarios")
+    @PostMapping
     public ResponseEntity<ScenarioReturn> createOne(@Validated({ScenarioRequest.AuthCheck.class, ScenarioRequest.UpdateCheck.class, ScenarioRequest.CreateCheck.class}) @RequestBody ScenarioRequest scenarioReq) {
         //LF: TODO: Decrypt request
         Client clientCheck = clientRepository.findByAuth(scenarioReq.getClientId(), scenarioReq.getClientPassword())
@@ -97,7 +97,7 @@ public class ScenarioController {
             String: clientPassword (advisor password if the client is an advisor)
         }
     */
-    @PostMapping("/api/scenarios/get")
+    @PostMapping("/get")
     public ResponseEntity<List<ScenarioReturn>> getScenarios(@Validated({ScenarioRequest.AuthCheck.class}) @RequestBody ScenarioRequest scenarioReq) {
         //LF: TODO: Decrypt request
         Client clientCheck = clientRepository.findByAuth(scenarioReq.getClientId(), scenarioReq.getClientPassword())
@@ -115,7 +115,7 @@ public class ScenarioController {
             String: clientPassword
         }
     */
-    @PostMapping("/api/scenarios/lock")
+    @PostMapping("/lock")
     public ResponseEntity<Boolean> lockScenario(@Validated({ScenarioRequest.AuthCheck.class}) @RequestBody ScenarioRequest scenarioReq) {
         //LF: TODO: Decrypt request
         clientRepository.findByClientAuth(scenarioReq.getClientId(), scenarioReq.getClientPassword())

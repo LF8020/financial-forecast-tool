@@ -41,10 +41,6 @@ public class AssetController {
             Long: scenarioId
             String: name
             String: description
-            String: worth
-            String: apr
-            String: mortgage
-            String: interest
         }
     */
     @PutMapping
@@ -55,8 +51,8 @@ public class AssetController {
         Scenario scenarioCheck = scenarioRepository.findById(assetReq.getScenarioId(), clientCheck.getPassword() != assetReq.getClientPassword())
             .orElseThrow(() -> new ItemNotFoundException("Scenario doesn't exist or client doesn't have access. ScenarioId: " + assetReq.getScenarioId()));
         Asset assetCheck = assetRepository.findById(assetReq.getId()).orElseThrow(() -> new ItemNotFoundException("Asset doesn't exist in database"));
-        assetCheck = assetRepository.save(new Asset(assetReq.getId(), scenarioCheck, assetReq.getName(), assetReq.getDescription(), assetReq.getWorth(), assetReq.getApr(), assetReq.getMortgage(), assetReq.getInterest()));
-        AssetReturn returnAsset = new AssetReturn(assetCheck.getId(), assetCheck.getName(), assetCheck.getDescription(), assetCheck.getWorth(), assetCheck.getApr(), assetCheck.getMortgage(), assetCheck.getInterest());
+        assetCheck = assetRepository.save(new Asset(assetReq.getId(), scenarioCheck, assetReq.getName(), assetReq.getDescription()));
+        AssetReturn returnAsset = new AssetReturn(assetCheck.getId(), assetCheck.getName(), assetCheck.getDescription());
         //LF: TODO: Encrypt Response
         return new ResponseEntity<AssetReturn>(returnAsset, HttpStatus.OK);
     }
@@ -69,7 +65,7 @@ public class AssetController {
             String: clientPassword
         }
     */
-    @DeleteMapping("/api/assets")
+    @DeleteMapping
     public ResponseEntity<Integer> deleteOne(@Validated({AssetRequest.IdCheck.class, AssetRequest.AuthCheck.class}) @RequestBody AssetRequest assetReq) {//LF: Likely needs some sort of validation to prevent malicious deletions by bad actors and a way to delete assets associated with the scenario.
         //LF: TODO: Decrypt request
         Client clientCheck = clientRepository.findByAuth(assetReq.getClientId(), assetReq.getClientPassword())
@@ -77,7 +73,7 @@ public class AssetController {
         scenarioRepository.findById(assetReq.getScenarioId(), clientCheck.getPassword() != assetReq.getClientPassword())
             .orElseThrow(() -> new ItemNotFoundException("Scenario doesn't exist or client doesn't have access. ScenarioId: " + assetReq.getScenarioId()));
         int deleted = assetRepository.delete(assetReq.getId(), clientCheck.getPassword() != assetReq.getClientPassword());
-        //LF: TODO: Encrypt response? Maybe? Probably not.
+        //LF: TODO: Encrypt response
         return new ResponseEntity<Integer>(deleted, HttpStatus.OK);
     }
 
@@ -89,30 +85,22 @@ public class AssetController {
             Long: scenarioId
             String: name
             String: description
-            String: worth
-            String: apr
-            String: mortgage
-            String: interest
         }
     */
-    @PostMapping("/api/assets")
+    @PostMapping
     public ResponseEntity<AssetReturn> createOne(@Validated({AssetRequest.AuthCheck.class, AssetRequest.UpdateCheck.class}) @RequestBody AssetRequest assetReq) {//LF: Input validation and sanitization is needed here to prevent bad actors from creating invalid scenarios. Password should be encrypted using X25519MLKEM768.
         //LF: TODO: Decrypt request
         Client clientCheck = clientRepository.findByAuth(assetReq.getClientId(), assetReq.getClientPassword())
             .orElseThrow(() -> new ItemNotFoundException("Client not found or password authentication failed. ID: " + assetReq.getClientId()));
         Scenario scenarioCheck = scenarioRepository.findById(assetReq.getScenarioId(), clientCheck.getPassword() != assetReq.getClientPassword())
             .orElseThrow(() -> new ItemNotFoundException("Scenario doesn't exist or client doesn't have access. ScenarioId: " + assetReq.getScenarioId()));
-        Asset newAsset = assetRepository.save(new Asset(scenarioCheck, assetReq.getName(), assetReq.getDescription(), assetReq.getWorth(), assetReq.getApr(), assetReq.getMortgage(), assetReq.getInterest()));
+        Asset newAsset = assetRepository.save(new Asset(scenarioCheck, assetReq.getName(), assetReq.getDescription()));
         
         //LF: TODO: Encrypt response
         AssetReturn returnAsset = new AssetReturn(
             newAsset.getId(), 
             newAsset.getName(), 
-            newAsset.getDescription(), 
-            newAsset.getWorth(), 
-            newAsset.getApr(), 
-            newAsset.getMortgage(), 
-            newAsset.getInterest()
+            newAsset.getDescription()
         );
         return new ResponseEntity<AssetReturn>(returnAsset, HttpStatus.OK);
     }
@@ -125,12 +113,12 @@ public class AssetController {
             Long: scenarioId
         }
     */
-    @PostMapping("/api/assets/get")
+    @PostMapping("/get")
     public ResponseEntity<List<AssetReturn>> getScenarios(@Validated({AssetRequest.AuthCheck.class, AssetRequest.InfoCheck.class}) @RequestBody AssetRequest assetReq) {//LF: Input validation and sanitization is needed here to prevent bad actors from creating invalid clients. Password should be encrypted in storage and in transit using X25519MLKEM768.
         //LF: TODO: Decrypt request
         Client clientCheck = clientRepository.findByAuth(assetReq.getClientId(), assetReq.getClientPassword())
             .orElseThrow(() -> new ItemNotFoundException("Client not found or password authentication failed. ID: " + assetReq.getClientId()));
-        List<AssetReturn> assetList = assetRepository.findAssetsById(assetReq.getScenarioId(), clientCheck.getId()).orElse(Collections.emptyList());
+        List<AssetReturn> assetList = assetRepository.findAssetsById(assetReq.getScenarioId(), clientCheck.getPassword() != assetReq.getClientPassword()).orElse(Collections.emptyList());
         //LF: TODO: Encrypt reponse
         return new ResponseEntity<List<AssetReturn>>(assetList, HttpStatus.OK);        
     }

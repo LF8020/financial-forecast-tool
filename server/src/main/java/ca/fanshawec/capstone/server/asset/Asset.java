@@ -17,7 +17,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.CascadeType;
 
 @Entity
 @Data
@@ -41,12 +40,4 @@ public class Asset {
     private String name;
     @Nonnull 
     private String description;
-    @Nonnull 
-    private String worth;
-    @Nonnull 
-    private String apr;
-    @Nonnull 
-    private String mortgage;
-    @Nonnull 
-    private String interest;
 }

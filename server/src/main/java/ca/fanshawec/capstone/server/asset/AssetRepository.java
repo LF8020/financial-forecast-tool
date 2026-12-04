@@ -19,6 +19,9 @@ public interface AssetRepository extends CrudRepository<Asset, Long> {
     int delete(Long ID, Boolean isAdvisor);
 
     //LF: Query to find all assets which have the scenarioId of the input
-    @Query("SELECT a from Asset a WHERE a.scenario.id = ?1 AND a.scenario.client.id = ?2 OR a.scenario.id = ?1 AND a.scenario.client.advisor.id = ?2 AND a.scenario.locked = false")
-    java.util.Optional<List<AssetReturn>> findAssetsById(Long id, Long clientId);
+    @Query("SELECT a from Asset a WHERE a.scenario.id = ?1 AND ?2 = FALSE OR a.scenario.id = ?1 AND a.scenario.locked = false")
+    java.util.Optional<List<AssetReturn>> findAssetsById(Long scenarioId, Boolean isAdvisor);
+
+    @Query("SELECT a from Asset a WHERE a.id = ?1 AND a.scenario.client.id = ?2 AND ?3 = FALSE OR a.id = ?1 AND a.scenario.client.id = ?2 AND a.scenario.locked = false")
+    java.util.Optional<Asset> findById(Long id, Long clientId, Boolean isAdvisor);
 }

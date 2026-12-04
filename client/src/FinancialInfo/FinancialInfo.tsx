@@ -32,7 +32,7 @@ export default function FinancialInfo() {
                     clientPassword: client.password,
                     scenarioId: Number(scenarioId)
                 };
-                const response = await fetch('http://localhost:8080/api/assets/api/assets/get', {
+                const response = await fetch('http://localhost:8080/api/assets/get', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'

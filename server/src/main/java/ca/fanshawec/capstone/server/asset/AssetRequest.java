@@ -36,18 +36,6 @@ public class AssetRequest {
     @Size(max = 249, message = "Description must be shorter than 250 characters", groups = {UpdateCheck.class})
     @NotBlank(message = "Description must not be blank", groups = {UpdateCheck.class})
     private String description;
-    @JsonProperty("worth")
-    @NotBlank(message = "Worth must not be blank", groups = {UpdateCheck.class})
-    private String worth;
-    @JsonProperty("apr")
-    @NotBlank(message = "APR must not be blank", groups = {UpdateCheck.class})
-    private String apr;
-    @JsonProperty("mortgage")
-    @NotBlank(message = "Mortgage must not be blank", groups = {UpdateCheck.class})
-    private String mortgage;
-    @JsonProperty("interest")
-    @NotBlank(message = "Interest must not be blank", groups = {UpdateCheck.class})
-    private String interest;
     
     public interface AuthCheck {}
     public interface UpdateCheck {}
