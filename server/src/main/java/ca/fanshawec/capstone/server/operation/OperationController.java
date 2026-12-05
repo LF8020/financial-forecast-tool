@@ -40,6 +40,7 @@ public class OperationController {
             Long: clientId
             Long: assetId
             Long: targetId (Can be null if not applicable to operation type)
+            Long: sourceId (Can be null if not applicable to operation type or not needed)
             String: clientPassword
             Integer: type
             Integer: schedule
@@ -108,7 +109,7 @@ public class OperationController {
             String: clientPassword
             Long: assetId
             Long: targetId (Can be null if not applicable to operation type)
-            Long sourceId (Can be null if not applicable to operation type or not needed)
+            Long: sourceId (Can be null if not applicable to operation type or not needed)
             Integer: type
             Integer: schedule
             Long: value
