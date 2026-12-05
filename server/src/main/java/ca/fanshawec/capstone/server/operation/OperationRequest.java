@@ -31,9 +31,9 @@ public class OperationRequest {
     @JsonProperty("schedule")
     @NotNull(message = "Schedule must not be null", groups = {UpdateCheck.class})
     private Integer schedule;
-    @JsonProperty("value")
-    @NotNull(message = "Value must not be null", groups = {UpdateCheck.class})
-    private Long value;
+    @JsonProperty("worth")
+    @NotNull(message = "Worth must not be null", groups = {UpdateCheck.class})
+    private Long worth;
     @JsonProperty("targetId")
     private Long targetId;
     @JsonProperty("sourceId")

@@ -44,7 +44,7 @@ public class OperationController {
             String: clientPassword
             Integer: type
             Integer: schedule
-            Long: value
+            Long: worth
         }
     */
     @PutMapping
@@ -76,8 +76,8 @@ public class OperationController {
                 throw new UnauthorizedException("SourceId target a value type operation. SourceId: " + sourceOperation.getId());
             }
         }
-        Operation operationToReturn = operationRepository.save(new Operation(operationReq.getId(), assetCheck, operationReq.getType(), operationReq.getSchedule(), operationReq.getValue(), targetOperation, sourceOperation));
-        OperationReturn returnOperation = new OperationReturn(operationToReturn.getId(), operationToReturn.getAsset().getId(), operationToReturn.getType(), operationToReturn.getSchedule(), operationToReturn.getValue(), operationToReturn.getTargetOperation() != null ? operationToReturn.getTargetOperation().getId() : null, operationToReturn.getSourceOperation() != null ? operationToReturn.getSourceOperation().getId() : null);
+        Operation operationToReturn = operationRepository.save(new Operation(operationReq.getId(), assetCheck, operationReq.getType(), operationReq.getSchedule(), operationReq.getWorth(), targetOperation, sourceOperation));
+        OperationReturn returnOperation = new OperationReturn(operationToReturn.getId(), operationToReturn.getAsset().getId(), operationToReturn.getType(), operationToReturn.getSchedule(), operationToReturn.getWorth(), operationToReturn.getTargetOperation() != null ? operationToReturn.getTargetOperation().getId() : null, operationToReturn.getSourceOperation() != null ? operationToReturn.getSourceOperation().getId() : null);
         //LF: TODO: Encrypt Response
         return new ResponseEntity<OperationReturn>(returnOperation, HttpStatus.OK);
     }
@@ -112,7 +112,7 @@ public class OperationController {
             Long: sourceId (Can be null if not applicable to operation type or not needed)
             Integer: type
             Integer: schedule
-            Long: value
+            Long: worth
         }
     */
     @PostMapping
@@ -142,18 +142,18 @@ public class OperationController {
             if (operationReq.getType() == 0){//LF: If the operation type is 0, then the sourceId must be null.
                 throw new UnauthorizedException("SourceId is not applicable to this type of operation. OperationId: " + operationReq.getId());
             }
-            else if (sourceOperation.getType() != 0){//LF: If the sourceId is not null, then the source operation must be of type 0, as it is the only type that can be used as a source for other operations.
-                throw new UnauthorizedException("SourceId target a value type operation. SourceId: " + sourceOperation.getId());
+            else if (sourceOperation.getType() != 0){//LF: If the sourceId is not null, then throw an error saying the source operation must be of type 0, as it is the only type that can be used as a source for other operations.
+                throw new UnauthorizedException("SourceId can only target a value type operation. SourceId: " + sourceOperation.getId());
             }
         }
-        Operation newOperation = operationRepository.save(new Operation(assetCheck, operationReq.getType(), operationReq.getSchedule(), operationReq.getValue(), targetOperation, sourceOperation));
+        Operation newOperation = operationRepository.save(new Operation(assetCheck, operationReq.getType(), operationReq.getSchedule(), operationReq.getWorth(), targetOperation, sourceOperation));
         //LF: TODO: Encrypt response
         OperationReturn returnOperation = new OperationReturn(
             newOperation.getId(), 
             newOperation.getAsset().getId(), 
             newOperation.getType(), 
             newOperation.getSchedule(), 
-            newOperation.getValue(),
+            newOperation.getWorth(),
             newOperation.getTargetOperation() != null ? newOperation.getTargetOperation().getId() : null,
             newOperation.getSourceOperation() != null ? newOperation.getSourceOperation().getId() : null
         );

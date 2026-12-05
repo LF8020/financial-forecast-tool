@@ -9,9 +9,20 @@ INSERT INTO Scenario (Client_ID, Name, Description, Locked)
 INSERT INTO Scenario (Client_ID, Name, Description, Locked)
     VALUES (2, 'Retirement Plan', 'John Doe needs to John Retire.', false);
 
-INSERT INTO Asset (Scenario_ID, Name, Description, Worth, APR, Mortgage, Interest)
-    VALUES (1, 'Stocks', 'Tech Stocks', '100000', '7.0', '0', '0');
-INSERT INTO Asset (Scenario_ID, Name, Description, Worth, APR, Mortgage, Interest)
-    VALUES (2, 'House', 'House on Smith Street', '500000', '3.5', '300000', '5.0');
-INSERT INTO Asset (Scenario_ID, Name, Description, Worth, APR, Mortgage, Interest)
-    VALUES (2, 'Car', 'Toyota', '25000', '-2.0', '15000', '3.0');
+INSERT INTO Asset (Scenario_ID, Name, Description)
+    VALUES (1, 'Savings Account', 'High Yield Savings Account');
+INSERT INTO Asset (Scenario_ID, Name, Description)
+    VALUES (1, 'Stocks', 'Tech Stocks');
+INSERT INTO Asset (Scenario_ID, Name, Description)
+    VALUES (2, 'House', 'House on Smith Street');
+INSERT INTO Asset (Scenario_ID, Name, Description)
+    VALUES (2, 'Car', 'Toyota');
+
+INSERT INTO Operation (Asset_ID, Type, Worth)/* Savings account with $100,000 */
+    VALUES (1, 0, 100000);
+INSERT INTO Operation (Asset_ID, Type, Worth)/* Investment account with $20,000 */
+    VALUES (2, 0, 20000);
+INSERT INTO Operation (Asset_ID, Type, Schedule, Worth, Target_ID)/* Payout from investment account yearly */
+    VALUES (2, 2, 6, 10, 2);
+INSERT INTO Operation (Asset_ID, Type, Schedule, Worth, Target_ID, Source_ID)/* Monthly contribution to investment account from savings account */
+    VALUES (2, 1, 2, 200, 2, 1);
