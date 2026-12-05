@@ -1,6 +1,7 @@
 package ca.fanshawec.capstone.server.operation;
 
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.ToString;
@@ -51,8 +52,18 @@ public class Operation {
     // Value operations can not have a target operation.
     // Addition/subtraction operations do not need a target operation and in client will apply to overall net worth.
     // Percentage operations must specify a target operation.
-    // @OneToMany
-    // @OnDelete (action = OnDeleteAction.CASCADE)
-    // @JoinColumn(name = "operation_id", nullable = true)
-    // private Operation sourceOperation;// sourceOperation is an operation to take value from to facilitate this operation in the case of type 1 and 2 operations, type 0 can not have a source operation. This can be used for mortgage payments or bills for instance. This is optional and if not specified will simply be added or subtracted without a source for things such as income or expenses.
+    @OneToMany
+    @OnDelete (action = OnDeleteAction.CASCADE)
+    @JoinColumn(name = "operation_id", nullable = true)
+    private Operation sourceOperation;// sourceOperation is an operation to take value from to facilitate this operation in the case of type 1 and 2 operations, type 0 can not have a source operation. This can be used for mortgage payments or bills for instance. This is optional and if not specified will simply be added or subtracted without a source for things such as income or expenses.
+
+    @Builder
+    public Operation(Asset asset, Integer type, Integer schedule, Long value, Operation targetOperation, Operation sourceOperation) {
+        this.asset = asset;
+        this.type = type;
+        this.schedule = schedule;
+        this.value = value;
+        this.targetOperation = targetOperation;
+        this.sourceOperation = sourceOperation;
+    }
 }

@@ -52,14 +52,14 @@ public class OperationController {
         Client clientCheck = clientRepository.findByAuth(operationReq.getClientId(), operationReq.getClientPassword())
             .orElseThrow(() -> new ItemNotFoundException("Client not found or password authentication failed. ID: " + operationReq.getClientId()));
         Asset assetCheck = assetRepository.findById(operationReq.getAssetId(), operationReq.getClientId(), operationReq.getClientPassword() != clientCheck.getPassword()).orElseThrow(() -> new ItemNotFoundException("Asset doesn't exist in database or client doesn't have access. AssetId: " + operationReq.getAssetId()));
-        Operation operationCheck = operationRepository.findById(operationReq.getId(), operationReq.getClientId(), operationReq.getClientPassword() != clientCheck.getPassword()).orElseThrow(() -> new ItemNotFoundException("Operation doesn't exist in database or client doesn't have access. OperationId: " + operationReq.getId()));
-        operationCheck = operationRepository.findById(operationReq.getTargetId(), operationReq.getClientId(), operationReq.getClientPassword() != clientCheck.getPassword()).orElse(null);//LF: TargetId is optional, this just checks if it exists and is accessible to the client then runs a check on type at the next line, if not it will be null.
-        if(operationCheck != null){ 
+        Operation targetOperation = operationRepository.findById(operationReq.getId(), operationReq.getClientId(), operationReq.getClientPassword() != clientCheck.getPassword()).orElseThrow(() -> new ItemNotFoundException("Operation doesn't exist in database or client doesn't have access. OperationId: " + operationReq.getId()));
+        Operation sourceOperation = operationRepository.findById(operationReq.getSourceId(), operationReq.getClientId(), operationReq.getClientPassword() != clientCheck.getPassword()).orElse(null);//LF: SourceId is optional, this just checks if it exists and is accessible to the client then runs a check on type at the next line, if not it will be null.
+        if(targetOperation != null){ 
             if(operationReq.getType() == 0 ){//LF: If the operation type is 1, then the targetId must be null, as it is not applicable to this type of operation.
                 throw new UnauthorizedException("TargetId is not applicable to this type of operation. OperationId: " + operationReq.getId());
             }
-            else if (operationCheck.getType() != 0){//LF: If the targetId is not null, then the target operation must be of type 0, as it is the only type that can be targeted by other operations.
-                throw new UnauthorizedException("TargetId target a value type operation. TargetId: " + operationCheck.getId());
+            else if (targetOperation.getType() != 0){//LF: If the targetId is not null, then the target operation must be of type 0, as it is the only type that can be targeted by other operations.
+                throw new UnauthorizedException("TargetId target a value type operation. TargetId: " + targetOperation.getId());
             }
         }
         else{ 
@@ -67,8 +67,16 @@ public class OperationController {
                 throw new UnauthorizedException("TargetId is required for this type of operation. OperationId: " + operationReq.getId());
             }
         }
-        Operation operationToReturn = operationRepository.save(new Operation(operationReq.getId(), assetCheck, operationReq.getType(), operationReq.getSchedule(), operationReq.getValue(), operationCheck));
-        OperationReturn returnOperation = new OperationReturn(operationToReturn.getId(), operationToReturn.getAsset().getId(), operationCheck != null ? operationCheck.getId() : null, operationToReturn.getType(), operationToReturn.getSchedule(), operationToReturn.getValue());
+        if (sourceOperation != null){
+            if (operationReq.getType() == 0){//LF: If the operation type is 0, then the sourceId must be null.
+                throw new UnauthorizedException("SourceId is not applicable to this type of operation. OperationId: " + operationReq.getId());
+            }
+            else if (sourceOperation.getType() != 0){//LF: If the sourceId is not null, then the source operation must be of type 0, as it is the only type that can be used as a source for other operations.
+                throw new UnauthorizedException("SourceId target a value type operation. SourceId: " + sourceOperation.getId());
+            }
+        }
+        Operation operationToReturn = operationRepository.save(new Operation(operationReq.getId(), assetCheck, operationReq.getType(), operationReq.getSchedule(), operationReq.getValue(), targetOperation, sourceOperation));
+        OperationReturn returnOperation = new OperationReturn(operationToReturn.getId(), operationToReturn.getAsset().getId(), operationToReturn.getType(), operationToReturn.getSchedule(), operationToReturn.getValue(), operationToReturn.getTargetOperation() != null ? operationToReturn.getTargetOperation().getId() : null, operationToReturn.getSourceOperation() != null ? operationToReturn.getSourceOperation().getId() : null);
         //LF: TODO: Encrypt Response
         return new ResponseEntity<OperationReturn>(returnOperation, HttpStatus.OK);
     }
@@ -100,6 +108,7 @@ public class OperationController {
             String: clientPassword
             Long: assetId
             Long: targetId (Can be null if not applicable to operation type)
+            Long sourceId (Can be null if not applicable to operation type or not needed)
             Integer: type
             Integer: schedule
             Long: value
@@ -113,13 +122,14 @@ public class OperationController {
         Asset assetCheck = assetRepository.findById(operationReq.getAssetId(), clientCheck.getId(), clientCheck.getPassword() != operationReq.getClientPassword())
             .orElseThrow(() -> new ItemNotFoundException("Asset doesn't exist or client doesn't have access. AssetId: " + operationReq.getAssetId()));
         
-        Operation operationCheck = operationRepository.findById(operationReq.getTargetId(), operationReq.getClientId(), operationReq.getClientPassword() != clientCheck.getPassword()).orElse(null);//LF: TargetId is optional, this just checks if it exists and is accessible to the client then runs a check on type at the next line, if not it will be null.
-        if(operationCheck != null){ 
+        Operation targetOperation = operationRepository.findById(operationReq.getTargetId(), operationReq.getClientId(), operationReq.getClientPassword() != clientCheck.getPassword()).orElse(null);//LF: TargetId is optional, this just checks if it exists and is accessible to the client then runs a check on type at the next line, if not it will be null.
+        Operation sourceOperation = operationRepository.findById(operationReq.getSourceId(), operationReq.getClientId(), operationReq.getClientPassword() != clientCheck.getPassword()).orElse(null);//LF: SourceId is optional, this just checks if it exists and is accessible to the client then runs a check on type at the next line, if not it will be null.
+        if(targetOperation != null){ 
             if(operationReq.getType() == 0 ){//LF: If the operation type is 1, then the targetId must be null, as it is not applicable to this type of operation.
                 throw new UnauthorizedException("TargetId is not applicable to this type of operation. OperationId: " + operationReq.getId());
             }
-            else if (operationCheck.getType() != 0){//LF: If the targetId is not null, then the target operation must be of type 0, as it is the only type that can be targeted by other operations.
-                throw new UnauthorizedException("TargetId target a value type operation. TargetId: " + operationCheck.getId());
+            else if (targetOperation.getType() != 0){//LF: If the targetId is not null, then the target operation must be of type 0, as it is the only type that can be targeted by other operations.
+                throw new UnauthorizedException("TargetId target a value type operation. TargetId: " + targetOperation.getId());
             }
         }
         else{ 
@@ -127,15 +137,24 @@ public class OperationController {
                 throw new UnauthorizedException("TargetId is required for this type of operation. OperationId: " + operationReq.getId());
             }
         }
-        Operation newOperation = operationRepository.save(new Operation(assetCheck, operationReq.getType(), operationReq.getSchedule(), operationReq.getValue()));
+        if (sourceOperation != null){
+            if (operationReq.getType() == 0){//LF: If the operation type is 0, then the sourceId must be null.
+                throw new UnauthorizedException("SourceId is not applicable to this type of operation. OperationId: " + operationReq.getId());
+            }
+            else if (sourceOperation.getType() != 0){//LF: If the sourceId is not null, then the source operation must be of type 0, as it is the only type that can be used as a source for other operations.
+                throw new UnauthorizedException("SourceId target a value type operation. SourceId: " + sourceOperation.getId());
+            }
+        }
+        Operation newOperation = operationRepository.save(new Operation(assetCheck, operationReq.getType(), operationReq.getSchedule(), operationReq.getValue(), targetOperation, sourceOperation));
         //LF: TODO: Encrypt response
         OperationReturn returnOperation = new OperationReturn(
             newOperation.getId(), 
             newOperation.getAsset().getId(), 
-            newOperation.getTargetOperation() != null ? newOperation.getTargetOperation().getId() : null, 
             newOperation.getType(), 
             newOperation.getSchedule(), 
-            newOperation.getValue()
+            newOperation.getValue(),
+            newOperation.getTargetOperation() != null ? newOperation.getTargetOperation().getId() : null,
+            newOperation.getSourceOperation() != null ? newOperation.getSourceOperation().getId() : null
         );
         return new ResponseEntity<OperationReturn>(returnOperation, HttpStatus.OK);
     }

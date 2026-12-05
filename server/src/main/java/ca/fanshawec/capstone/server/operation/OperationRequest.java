@@ -36,6 +36,8 @@ public class OperationRequest {
     private Long value;
     @JsonProperty("targetId")
     private Long targetId;
+    @JsonProperty("sourceId")
+    private Long sourceId;
 
     public interface AuthCheck {}
     public interface UpdateCheck {}
