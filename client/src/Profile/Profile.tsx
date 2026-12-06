@@ -3,40 +3,80 @@ import type { Client } from "../types";
 
 import './Profile.css';
 
+const COUNTRY_CODES = [
+{ code: '+1', country: '(CA/US)' },
+{ code: '+44', country: '(UK)' },
+{ code: '+61', country: '(AU)' },
+];
+
+const formatLocalPhone = (raw: string): string => {
+    const digits = raw.replace(/\D/g, '').slice(0, 10);
+
+    if (digits.length === 0) {
+        return '';
+    } else if (digits.length < 4) {
+        return `(${digits}`;
+    } else if (digits.length < 7) {
+        return `(${digits.slice(0, 3)}) ${digits.slice(3)}`;
+    } else {
+        return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+    }
+};
+
+const parseInitialPhone = (fullPhone: string) => {
+    const match = fullPhone.trim().match(/^(\+\d{1,3})\s*(.*)$/);
+    if (match && COUNTRY_CODES.some((c) => c.code === match[1])) {
+        return { code: match[1], local: match[2] };
+    }
+    return { code: COUNTRY_CODES[0].code, local: fullPhone };
+};
+
 
 interface ProfileProps {
     client: Client;
     onClientUpdate: (updatedClient: Client) => void;
 }
 export default function Profile({client, onClientUpdate} : ProfileProps) {
+
+    const initialPhone = parseInitialPhone(client.phone);
+
     const [name, setName] = useState(client.name);
     const [email, setEmail] = useState(client.email);
-    const [phone, setPhone] = useState(client.phone);
+    const [phoneCode, setPhoneCode] = useState(initialPhone.code);
+    const [phone, setPhone] = useState(initialPhone.local);
     const [currentPassword, setCurrentPassword] = useState('');
     const [newPassword, setNewPassword] = useState('');
     const [error, setError] = useState('');
     const [message, setMessage] = useState('');
     const [saving, setSaving] = useState(false);
 
+    const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setPhone(formatLocalPhone(e.target.value));
+    };
+
+
+  
     const handleSave = async () => {
-        setMessage('');
-        setError('');
+    setMessage('');
+    setError('');
 
-        if (name.trim().length < 5) {
-            setError('Enter a name of at least 5 characters.');
-            return;
-        }
+    if (name.trim().length < 5) {
+        setError('Enter a name of at least 5 characters.');
+        return;
+    }
 
-        const payload = {
-            id: client.id,
-            name: name.trim(),
-            email: email.trim(),
-            phone: phone.trim(),
-            password: currentPassword,
-            secondPassword: newPassword || currentPassword
-        };
+    const formattedPhone = `${phoneCode} ${phone}`.trim();
 
-        setSaving(true);
+    const payload = {
+        id: client.id,
+        name: name.trim(),
+        email: email.trim(),
+        phone: formattedPhone,
+        password: currentPassword,
+        secondPassword: newPassword || currentPassword
+    };
+
+    setSaving(true);
         try {
             const response = await fetch('http://localhost:8080/api/clients', {
                 method: 'PUT',
@@ -55,7 +95,9 @@ export default function Profile({client, onClientUpdate} : ProfileProps) {
             onClientUpdate({ ...updatedClient, password: newPassword || currentPassword });
             setName(updatedClient.name);
             setEmail(updatedClient.email);
-            setPhone(updatedClient.phone);
+            const parsedPhone = parseInitialPhone(updatedClient.phone);
+            setPhoneCode(parsedPhone.code);
+            setPhone(parsedPhone.local);
             setCurrentPassword('');
             setNewPassword('');
             setMessage('Client details saved.');
@@ -123,11 +165,33 @@ export default function Profile({client, onClientUpdate} : ProfileProps) {
 
                             <div className='form-group'>
                                 <label htmlFor="client-phone">Phone:</label>
-                                <small id="client-phone-format">Include your country code. Example: +1 (519) 555-0142.</small>
-                                <input type="tel" id="client-phone" value={phone} onChange={(e) => setPhone(e.target.value)} 
-                                pattern={String.raw`\+[0-9]{1,3} \([0-9]{3}\) [0-9]{3}-[0-9]{4}`} aria-describedby="client-phone-format" required/>
+                                <div className="phone-input-group">
+                                    <select
+                                        id="countryCode"
+                                        name="countryCode"
+                                        className="country-code-select"
+                                        value={phoneCode}
+                                        onChange={(e) => setPhoneCode(e.target.value)}
+                                    >
+                                        {COUNTRY_CODES.map((c) => (
+                                            <option key={c.code} value={c.code}>
+                                                {c.code} {c.country}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    <input
+                                        type="tel"
+                                        id="client-phone"
+                                        name="phone"
+                                        placeholder="(123) 456-7890"
+                                        value={phone}
+                                        onChange={handlePhoneChange}
+                                        maxLength={14}
+                                        minLength={14}
+                                        required
+                                    />
+                                </div>
                             </div>
-
                             <div className='form-group'>
                                 <label htmlFor="client-current-password">Current Password:</label>
                                 <input type="password" id="client-current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} autoComplete="current-password" required />
