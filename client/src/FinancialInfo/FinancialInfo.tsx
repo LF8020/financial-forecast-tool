@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { /*useNavigate,*/ useParams, useLocation } from 'react-router-dom';
 import './FinancialInfo.css';
+import Simulation from '../Simulation/Simulation';
 
 import type { Asset, Scenario } from '../types';
 
@@ -17,6 +18,7 @@ export default function FinancialInfo() {
 
     const [scenario] = useState<Scenario | null>(null);
     const [assets, setAssets] = useState<Asset[]>([]);
+    const [currentWorth, setCurrentWorth] = useState<Record<number, string>>({});
 
     const [name, setName] = useState('');
     const [description, setDescription] = useState('');
@@ -46,7 +48,7 @@ export default function FinancialInfo() {
         fetchAssets();
     }, [client, scenarioId]);
 
-    
+
 
     // LF: Needs to be redone with new implementation.
     // let totalWorth = 0;
@@ -64,10 +66,10 @@ export default function FinancialInfo() {
 
             const payload = {
                 clientId: client.id,
-                    clientPassword: client.password,
-                    scenarioId: Number(scenarioId),
-                    name: name.trim(),
-                    description: description.trim()
+                clientPassword: client.password,
+                scenarioId: Number(scenarioId),
+                name: name.trim(),
+                description: description.trim()
             }
             console.log('Adding asset with payload:', payload);
             const response = await fetch('http://localhost:8080/api/assets', {
@@ -91,7 +93,7 @@ export default function FinancialInfo() {
         } catch (error) {
             console.error('Error adding asset:', error);
         }
-        
+
 
     };
 
@@ -99,7 +101,7 @@ export default function FinancialInfo() {
         const payload = {
             clientId: client.id,
             clientPassword: client.password,
-            id: id, 
+            id: id,
             scenarioId: Number(scenarioId)
         }
         console.log('Removing asset with payload:', payload);
@@ -109,7 +111,7 @@ export default function FinancialInfo() {
                 headers: {
                     'Content-Type': 'application/json'
                 },
-                body: JSON.stringify(payload)   
+                body: JSON.stringify(payload)
             });
 
             if (response.ok) {
@@ -125,7 +127,7 @@ export default function FinancialInfo() {
     return (
         <div className="info-page">
             <div className="content">
-                
+
                 <div className="card">
                     <h3>{scenario?.name}</h3>
                     <p>{scenario?.description}</p>
@@ -147,7 +149,7 @@ export default function FinancialInfo() {
                                         <td>{asset.description}</td>
                                         {/* LF: Current worth according to simulation will be displayed here. Due to imposed time constraints
                                         by client progress or moreso lack thereof, simulation will have to be rather absurdly simple. */}
-                                        <td>${"TODO See comment"}</td>
+                                        <td>{currentWorth[asset.id] ?? '—'}</td>
                                         <td>
                                             <button className="remove" type="button" onClick={() => removeAsset(asset.id)}>
                                                 Remove
@@ -164,6 +166,14 @@ export default function FinancialInfo() {
                     {/* <p className="totals">Total Value: ${totalWorth}</p>
                     <p className="totals">Total Loan Balance: ${totalMortgage}</p> */}
                 </div>
+
+                <Simulation
+                    key={scenarioId}
+                    assets={assets}
+                    clientId={client.id}
+                    clientPassword={client.password}
+                    onCurrentWorth={setCurrentWorth}
+                />
 
                 <div className="card">
                     <h2>Add an Asset</h2>

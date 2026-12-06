@@ -27,3 +27,13 @@ export interface ScenarioRequest {
     clientId: number;
     clientPassword: string;
 }
+
+export interface Operation {
+    id: number;
+    assetId: number;
+    type: number;
+    schedule: number | null;
+    worth: number;
+    targetId: number | null;
+    sourceId: number | null;
+}
