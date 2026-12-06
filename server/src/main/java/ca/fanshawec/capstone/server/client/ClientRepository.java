@@ -23,7 +23,7 @@ public interface ClientRepository extends CrudRepository<Client, Long> {
 
     //LF: Find clients by their id and password or their id and their advisor's password. 
     //    if no client or advisor has both values then it fails the authentication
-    @Query("SELECT c FROM Client c WHERE ID = ?1 AND c.password = ?2 OR ID = ?1 AND c.advisor.password = ?2")
+    @Query("SELECT c FROM Client c WHERE ID = ?1 AND c.password = ?2 OR ID = ?1 AND EXISTS (SELECT a FROM Client a WHERE a.password = ?2)")
     java.util.Optional<Client> findByAuth(Long id, String password);
 
     //LF: Find clients by their id and password

@@ -50,7 +50,7 @@ export default function Home({ client }: { client: { clientId: number; clientPas
             };
             console.log('Fetching clients with payload:', payload);
             try {
-                const response = await fetch('http://localhost:8080/api/clients/api/clients/get-advisor-clients', {
+                const response = await fetch('http://localhost:8080/api/clients/get-advisor-clients', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
@@ -69,7 +69,7 @@ export default function Home({ client }: { client: { clientId: number; clientPas
             }
         }
         fetchClients();
-        fetchAdvisorCode();
+        // fetchAdvisorCode();
     }, [client.clientId, client.clientPassword]);
 
 
