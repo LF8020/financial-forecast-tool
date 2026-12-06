@@ -1,6 +1,6 @@
 
 import type { Scenario, ScenarioRequest } from "../types";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams, useLocation } from "react-router-dom";
 
 import './Scenario.css';
 
@@ -8,14 +8,28 @@ import './Scenario.css';
 import { useEffect, useState } from "react";
 
 interface ScenarioProps {
-  clientid: number;
-  clientPassword: string;
+  clientid?: number;
+  clientPassword?: string;
+  clientName?: string;
+}
+
+interface ScenarioLocationState {
+    clientId?: number;
+    clientPassword?: string;
+    clientName?: string;
 }
 
 
-export default function Scenario({ clientid, clientPassword}: ScenarioProps) {
+export default function Scenario({ clientid, clientPassword, clientName }: ScenarioProps) {
 
     const navigate = useNavigate();
+    const {id} = useParams();
+    const location = useLocation();
+    const state = (location.state as ScenarioLocationState | null) ?? {} ;
+
+    const activeClientId = clientid ?? state.clientId ?? Number(id);
+    const activePassword = clientPassword ?? state.clientPassword ?? "";
+    const activeClientName = clientName ?? state.clientName;
 
     const [scenarios, setScenarios] = useState<Scenario[]>([]);
     const [isCreating, setIsCreating] = useState(false);
@@ -25,8 +39,8 @@ export default function Scenario({ clientid, clientPassword}: ScenarioProps) {
     useEffect(() => {
         const fetchScenarios = async () => {
                     const payload: ScenarioRequest = {
-                        clientId: clientid,
-                        clientPassword: clientPassword
+                        clientId: activeClientId,
+                        clientPassword: activePassword
                     };
         
                     try {
@@ -51,12 +65,12 @@ export default function Scenario({ clientid, clientPassword}: ScenarioProps) {
                     }
                 };
         fetchScenarios();
-    }, [clientid, clientPassword]);
+    }, [activeClientId, activePassword]);
 
     const handleCreateScenario = async () => {
         const payload = {
-            clientId: clientid,
-            clientPassword: clientPassword,
+            clientId: activeClientId,
+            clientPassword: activePassword,
             name: newName,
             description: newDescription,
             locked: false
@@ -93,8 +107,8 @@ export default function Scenario({ clientid, clientPassword}: ScenarioProps) {
         navigate(`/scenario/${scenario.id}`, {
             state: {
                 client: {
-                    id: clientid,
-                    password: clientPassword
+                    id: activeClientId,
+                    password: activePassword
                 }
             }
         });
@@ -103,8 +117,8 @@ export default function Scenario({ clientid, clientPassword}: ScenarioProps) {
     const deleteScenario = async (scenarioId: number) => {
         const payload = {
             id: scenarioId,
-            clientId: clientid,
-            clientPassword: clientPassword
+            clientId: activeClientId,
+            clientPassword: activePassword
         }
         try {
             const response = await fetch(`http://localhost:8080/api/scenarios`, {
@@ -129,7 +143,8 @@ export default function Scenario({ clientid, clientPassword}: ScenarioProps) {
     return (
         <div className='scenario-page'>
         <div className='card'>
-                    <h2>Scenarios</h2>
+                    <h2>{activeClientName ? `${activeClientName}'s` : ''} Scenarios</h2>
+                    
 
                     {scenarios.length === 0 && <p>No scenarios available.</p>}
 

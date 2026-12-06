@@ -10,6 +10,7 @@ import ClientPage from './client/client.tsx';
 import type { Client } from './types';
 import Home from './Homepage/Home.tsx';
 import { BrowserRouter, Route, Routes, useNavigate } from 'react-router-dom';
+import Scenario from './Scenario/Scenario.tsx';
 
 function AppContent() {
   const [client, setClient] = useState<Client | null>(null);
@@ -67,6 +68,7 @@ function AppContent() {
             }} />
           }
         />
+        <Route path="/client/:id/scenarios" element={<Scenario />} />
       </Routes>
     </div>
   );
