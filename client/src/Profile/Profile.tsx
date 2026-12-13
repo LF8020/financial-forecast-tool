@@ -214,6 +214,36 @@ export default function Profile({client, onClientUpdate} : ProfileProps) {
         setSaving(false);
     }
     };
+
+    const handleRemoveCode = async () => {
+        setError('');
+        setMessage('');
+
+        setSaving(true);
+        try {
+            const response = await fetch('http://localhost:8080/api/clients/remove-hash', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    id: client.id,
+                    password: client.password
+                })
+            });
+
+            if (!response.ok) {
+                setError('Could not remove the code.');
+                return;
+            }
+
+            setGeneratedCode('');
+            setMessage('Code removed successfully.');
+
+        } catch {
+            setError('Could not reach the server. Try again.');
+        } finally {
+            setSaving(false);
+        }
+    }
     
 
 
@@ -322,6 +352,9 @@ export default function Profile({client, onClientUpdate} : ProfileProps) {
                                             <input type="text" id="generated-code" value={generatedCode} onFocus={(e) => e.target.select()} readOnly />
                                         </div>
                                     )}
+                                    <button className='button' type="button" onClick={handleRemoveCode} disabled={saving}>
+                                        Remove Advisor Code
+                                    </button>
                                 </div>
                             </div>
 
