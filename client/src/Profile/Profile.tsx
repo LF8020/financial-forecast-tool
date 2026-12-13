@@ -49,6 +49,8 @@ export default function Profile({client, onClientUpdate} : ProfileProps) {
     const [error, setError] = useState('');
     const [message, setMessage] = useState('');
     const [saving, setSaving] = useState(false);
+    const [advisorCode, setAdvisorCode] = useState('');
+    const [generatedCode, setGeneratedCode] = useState('');
 
     const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setPhone(formatLocalPhone(e.target.value));
@@ -112,10 +114,6 @@ export default function Profile({client, onClientUpdate} : ProfileProps) {
         setError('');
         setMessage('');
 
-        if (!currentPassword) {
-            setError('Enter your current password to remove your advisor.');
-            return;
-        }
 
         setSaving(true);
         try {
@@ -124,17 +122,16 @@ export default function Profile({client, onClientUpdate} : ProfileProps) {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     id: client.id,
-                    password: currentPassword
+                    password: client.password
                 })
             });
 
             if (!response.ok) {
-                setError('Could not remove advisor. Check current password.');
+                setError('Could not remove advisor. ');
                 return;
             }
 
             onClientUpdate({ ...client, advisor: null });
-            setCurrentPassword('');
             setMessage('Advisor removed.');
         } catch {
             setError('Could not reach the server. Try again.');
@@ -142,6 +139,82 @@ export default function Profile({client, onClientUpdate} : ProfileProps) {
             setSaving(false);
         }
     };
+
+    const handleAddAdvisor = async () => {
+        setError('');
+        setMessage('');
+
+        const hash = advisorCode.trim();
+       if(!hash){
+        setError('Enter the advisor code.');
+        return;
+       }
+
+       setSaving(true);
+       try {
+         const response = await fetch('http://localhost:8080/api/clients/add-advisor', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                id: client.id,
+                password: client.password,
+                hash
+            })
+        });
+
+        if(!response.ok){
+            if(response.status === 404){
+                const body = await response.json().catch(() => null);
+                setError(body?.message ?? 'Advisor not found or password incorrect.');
+            } else {
+                setError('Could not add advisor. Check the advisor code and your password.');
+            }
+            return;
+        }
+            const updated = await response.json();
+            if (!updated.advisor) {
+                setError('Could not add advisor. Try again.');
+                return;
+            }
+            onClientUpdate({ ...client, advisor: { id: updated.advisor.id, name: updated.advisor.name } });
+            setAdvisorCode('');
+            setMessage(`${updated.advisor.name} is now your advisor.`);
+        } catch {
+            setError('Could not reach the server. Try again.');
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const handleGenerateCode = async () => {
+    setError('');
+    setMessage('');
+
+    setSaving(true);
+    try {
+        const response = await fetch('http://localhost:8080/api/clients/get-hash', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                id: client.id,
+                password: client.password
+            })
+        });
+
+        if (!response.ok) {
+            setError('Could not generate a code.');
+            return;
+        }
+
+        setGeneratedCode((await response.text()).trim());
+
+    } catch {
+        setError('Could not reach the server. Try again.');
+    } finally {
+        setSaving(false);
+    }
+    };
+    
 
 
 
@@ -206,19 +279,55 @@ export default function Profile({client, onClientUpdate} : ProfileProps) {
                                 <h2>Advisor</h2>
                                 <p>{client.advisor?.name || 'No advisor assigned.'}</p>
 
-                                {client.advisor && (
+                                {client.advisor ? (
                                     <button className='button' type="button" onClick={handleRemoveAdvisor} disabled={saving}>
                                         Remove Advisor
                                     </button>
+                                ) : (
+                                    <>
+                                        <div className='form-group'>
+                                            <h3>Advisor Code:</h3>
+
+                                            <input
+                                                type="text"
+                                                id="advisor-code"
+                                                value={advisorCode}
+                                                onChange={(e) => setAdvisorCode(e.target.value)}
+                                                onKeyDown={(e) => {
+                                                
+                                                    if (e.key === 'Enter') {
+                                                        e.preventDefault();
+                                                        handleAddAdvisor();
+                                                    }
+                                                }}
+                                                maxLength={99}
+                                                autoComplete="off"
+                                                aria-describedby="advisor-code-help"
+                                            />
+                                        </div>
+                                        <button className='button' type="button" onClick={handleAddAdvisor} disabled={saving}>
+                                            Add Advisor
+                                        </button>
+                                    </>
                                 )}
+
+                                <div className='advisor-share'>
+                                    <h3>Generate your Advisor Code</h3>
+                                    <button className='button' type="button" onClick={handleGenerateCode} disabled={saving}>
+                                        Generate Advisor Code
+                                    </button>
+                                    {generatedCode && (
+                                        <div className='form-group'>
+                                            <label htmlFor="generated-code">Your Advisor Code:</label>
+                                            <input type="text" id="generated-code" value={generatedCode} onFocus={(e) => e.target.select()} readOnly />
+                                        </div>
+                                    )}
+                                </div>
                             </div>
 
                             <button className='button' type="submit" disabled={saving}>Save Changes</button>
                         </div>
                         
-
-                        
-
                         {error && <p className='error' role="alert">{error}</p>}
                         {message && <p className='success' role="status">{message}</p>}
                     </form>
