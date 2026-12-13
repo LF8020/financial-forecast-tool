@@ -12,6 +12,8 @@ export default function Home({ client }: { client: { clientId: number; clientPas
 
     const [clients, setClients] = useState<Client[]>([]);
     const [advisorCode, setAdvisorCode] = useState<string>('');
+    const [selectedClient, setSelectedClient] = useState<Client | null>(null);
+
 
 
     
@@ -75,9 +77,15 @@ export default function Home({ client }: { client: { clientId: number; clientPas
 
    
 
-    const handleClientClick = (client: Client) => {
-        navigate(`/client/${client.id}`, { state: { client } });
-        
+    const handleClientClick = (advidsedClient: Client) => {
+        console.log('Clicked on advised client:', advidsedClient);
+        navigate(`/client/${advidsedClient.id}/scenarios`, {
+            state: {
+                clientId: advidsedClient.id,
+                clientPassword: advidsedClient.password,
+                clientName: advidsedClient.name
+            }
+        });
     }
 
 
